@@ -142,6 +142,17 @@ METASTORE (root)
 GRANT USE CATALOG ON CATALOG sales_learning TO `analyst_team`;
 GRANT USE SCHEMA ON SCHEMA sales_learning.gold TO `analyst_team`;
 GRANT SELECT ON SCHEMA sales_learning.gold TO `analyst_team`;
+
+-- Lưu ý:
+-- SELECT ON SCHEMA sẽ áp dụng cho các object hiện tại và object tạo mới trong schema đó.
+```
+
+```sql
+-- Cell 5.1: (Khuyến nghị) Thu hồi quyền cũ để test rõ ràng
+%sql
+-- Đảm bảo analyst KHÔNG có quyền ở Bronze/Silver
+REVOKE ALL PRIVILEGES ON SCHEMA sales_learning.bronze FROM `analyst_team`;
+REVOKE ALL PRIVILEGES ON SCHEMA sales_learning.silver FROM `analyst_team`;
 ```
 
 ```sql
@@ -169,6 +180,75 @@ REVOKE SELECT ON SCHEMA sales_learning.bronze FROM `analyst_team`;
 SHOW GRANTS ON SCHEMA sales_learning.gold;
 SHOW GRANTS ON TABLE sales_learning.gold.daily_revenue;
 ```
+
+### ✅ Lab 6.2B: Cách test đã cấp quyền thành công
+
+#### Bước 1: Kiểm tra grant từ tài khoản admin/de
+```sql
+%sql
+-- Kiểm tra quyền của chính group analyst_team trên schema Gold
+SHOW GRANTS `analyst_team` ON SCHEMA sales_learning.gold;
+
+-- Kiểm tra quyền ở Bronze (kỳ vọng: không có SELECT)
+SHOW GRANTS `analyst_team` ON SCHEMA sales_learning.bronze;
+```
+
+#### Bước 2: Chuẩn bị user test thuộc group `analyst_team`
+- Vào **Account Console** (không phải workspace UI).
+- Thêm user ví dụ `analyst1@company.com` vào group `analyst_team`.
+- Đăng nhập workspace bằng user này (hoặc mở trình duyệt ẩn danh).
+
+#### Bước 3: Test dương tính (được phép)
+Chạy bằng user `analyst1@company.com`:
+
+```sql
+%sql
+USE CATALOG sales_learning;
+USE SCHEMA gold;
+
+SHOW TABLES;
+SELECT * FROM sales_learning.gold.daily_revenue LIMIT 10;
+```
+
+Kỳ vọng:
+- Chạy thành công.
+- Đọc được bảng Gold.
+
+#### Bước 4: Test âm tính (không được phép)
+Vẫn bằng user analyst:
+
+```sql
+%sql
+-- Không được vào Bronze
+SELECT * FROM sales_learning.bronze.transactions LIMIT 10;
+```
+
+```sql
+%sql
+-- Không được ghi dữ liệu vào Gold
+DELETE FROM sales_learning.gold.daily_revenue
+WHERE 1 = 0;
+```
+
+Kỳ vọng:
+- Báo lỗi thiếu quyền (`PERMISSION_DENIED` hoặc tương đương).
+
+#### Bước 5: Test từ góc nhìn nhóm analyst_team "dùng như thế nào"
+Với analyst, workflow chuẩn chỉ nên là:
+```sql
+%sql
+USE CATALOG sales_learning;
+USE SCHEMA gold;
+
+-- Query phục vụ dashboard
+SELECT * 
+FROM sales_learning.gold.daily_revenue
+LIMIT 20;
+```
+
+Tóm tắt:
+- Analyst chỉ cần `USE CATALOG` + `USE SCHEMA` + `SELECT`.
+- Analyst không có quyền tạo/sửa/xóa bảng.
 
 ### 📌 Bảng Quyền Phổ Biến
 

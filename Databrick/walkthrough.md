@@ -14,6 +14,7 @@ Chương trình hiện có **16 phases (0 → 15)** theo hướng **end-to-end t
 |------|-------|----------------|
 | [phase-0-big-picture.md](./phase-0-big-picture.md) | Phase 0 | Lakehouse Architecture, Medallion Pattern, setup môi trường |
 | [phase-1-workspace-lakehouse.md](./phase-1-workspace-lakehouse.md) | Phase 1 | Cluster, Notebook, DBFS, Delta Table basics, Widgets |
+| [labs/01-data-architecture-fundamentals/README.md](./labs/01-data-architecture-fundamentals/README.md) | Lab 01 | Áp dụng Data Architecture Fundamentals vào Databricks (Bronze/Silver/Gold + Quality) |
 | [phase-2-data-ingestion.md](./phase-2-data-ingestion.md) | Phase 2 | Upload UI, COPY INTO, Auto Loader, schema evolution |
 | [phase-3-delta-lake.md](./phase-3-delta-lake.md) | Phase 3 | ACID, Time Travel, MERGE, OPTIMIZE, VACUUM |
 | [phase-4-elt-spark.md](./phase-4-elt-spark.md) | Phase 4 | Bronze → Silver → Gold, Spark SQL vs PySpark |
